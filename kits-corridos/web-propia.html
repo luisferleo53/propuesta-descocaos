@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DescoSale · Web propia</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#0e1b2e;--navy2:#0a1422;--red:#d12b3a;--cream:#f6f3ec;--ink:#13202f;--muted:#7c8696;--line:#e6e1d6;--ok:#1f9d6b}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6}
+  h1,h2,h3{font-weight:800;letter-spacing:-.4px;line-height:1.08}
+  .rev{opacity:0;transform:translateY(20px);transition:.7s}.rev.in{opacity:1;transform:none}
+  .note{background:var(--navy2);color:#8294ab;text-align:center;font-size:11px;padding:9px}
+  /* browser chrome */
+  .chrome{background:#1d2942;padding:9px 14px;display:flex;align-items:center;gap:14px}
+  .dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;display:block}
+  .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+  .url{flex:1;background:#0e1b2e;border-radius:7px;padding:6px 13px;color:#8fe3b0;font-size:12.5px;font-family:ui-monospace,monospace;display:flex;align-items:center;gap:8px}
+  .url b{color:#fff}.url .lock{color:#28c840}
+  /* nav */
+  nav{position:sticky;top:0;z-index:40;background:rgba(14,27,46,.96);backdrop-filter:blur(8px);display:flex;justify-content:space-between;align-items:center;padding:14px 30px;color:#fff}
+  nav .logo{font-weight:900;font-size:21px;letter-spacing:-.5px}nav .logo b{background:var(--red);padding:2px 8px;border-radius:5px;margin-left:1px}
+  nav .lk{display:flex;gap:24px;align-items:center}
+  nav a{color:#cdd6e3;text-decoration:none;font-size:13.5px;font-weight:500}nav a:hover{color:#fff}
+  nav .cart{background:#fff;color:var(--navy);font-weight:800;padding:8px 15px;border-radius:22px;font-size:12.5px}
+  @media(max-width:680px){nav .lk a:not(.cart){display:none}}
+  /* hero */
+  .hero{position:relative;min-height:560px;display:grid;grid-template-columns:1.05fr .95fr;background:linear-gradient(120deg,#0e1b2e 0%,#16263d 60%,#1d3050 100%);color:#fff;overflow:hidden}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;min-height:auto}}
+  .hero .txt{padding:64px 30px 64px 46px;align-self:center;position:relative;z-index:2}
+  .hero .eye{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#ff9aa3;font-weight:800;margin-bottom:16px}
+  .hero .eye::before{content:"";width:30px;height:1px;background:var(--red)}
+  .hero h1{font-size:clamp(34px,5vw,56px);margin-bottom:14px}
+  .hero h1 em{color:#ffd0d4;font-style:normal;display:block}
+  .hero p{color:#c2cdda;font-size:16px;max-width:36ch;margin-bottom:26px}
+  .hero .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{padding:14px 26px;border-radius:30px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;border:none;display:inline-flex;gap:8px;align-items:center;transition:.2s}
+  .btn.p{background:var(--red);color:#fff}.btn.p:hover{background:#b21f2d;transform:translateY(-2px)}
+  .btn.s{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28)}
+  .hero .visual{position:relative;overflow:hidden}
+  .hero .visual .blob{position:absolute;inset:0;background:radial-gradient(circle at 65% 40%,rgba(209,43,58,.32),transparent 55%)}
+  .hero .visual .big{position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:330px;opacity:.16}
+  .hero .tags{position:absolute;bottom:24px;left:0;right:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .hero .tags span{background:rgba(255,255,255,.1);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.18);padding:6px 13px;border-radius:20px;font-size:11.5px;font-weight:600}
+  /* marquee */
+  .mq{background:var(--navy2);color:#fff;overflow:hidden;white-space:nowrap;padding:11px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+  .mq .track{display:inline-block;animation:scroll 18s linear infinite}
+  .mq span{font-size:13px;font-weight:700;letter-spacing:1px;margin:0 26px;color:#cdd6e3}
+  .mq span b{color:#ff9aa3}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+  /* section */
+  section{max-width:1120px;margin:0 auto;padding:56px 30px}
+  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--red);font-weight:800;text-align:center;margin-bottom:8px}
+  h2.t{text-align:center;font-size:30px;color:var(--navy);margin-bottom:6px}
+  .lead{text-align:center;color:var(--muted);max-width:54ch;margin:0 auto 30px}
+  /* product grid */
+  .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:820px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+  .pc{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgba(14,27,46,.07);transition:.25s;cursor:pointer}
+  .pc:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(14,27,46,.16)}
+  .pc .im{height:170px;position:relative;display:flex;align-items:center;justify-content:center;font-size:52px}
+  .pc .im.a{background:linear-gradient(150deg,#1d3050,#0e1b2e)}.pc .im.b{background:linear-gradient(150deg,#2b3c57,#14233a)}.pc .im.c{background:linear-gradient(150deg,#3a2630,#1c1318)}.pc .im.d{background:linear-gradient(150deg,#23364f,#0e1b2e)}
+  .pc .badge{position:absolute;top:10px;left:10px;font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.5px}
+  .pc .badge.new{background:#fff;color:var(--navy)}.pc .badge.hot{background:var(--red);color:#fff}.pc .badge.few{background:#1f9d6b;color:#fff}
+  .pc .b{padding:13px 14px}
+  .pc .br{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .pc h3{font-size:15px;color:var(--navy);margin:2px 0 6px;font-weight:700}
+  .pc .pr{font-weight:800;color:var(--navy)}.pc .pr s{color:#b9c0cb;font-weight:500;font-size:12px;margin-left:6px}
+  .pc .add{margin-top:9px;width:100%;border:1px solid var(--navy);background:transparent;color:var(--navy);border-radius:8px;padding:8px;font-weight:700;font-size:12px;cursor:pointer;transition:.15s}
+  .pc:hover .add{background:var(--navy);color:#fff}
+  /* lookbook strip */
+  .look{background:var(--navy);color:#fff;border-radius:20px;display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden;margin-top:8px}
+  @media(max-width:680px){.look{grid-template-columns:1fr}}
+  .look .ph{min-height:240px;background:linear-gradient(135deg,#d12b3a,#0e1b2e);display:flex;align-items:center;justify-content:center;font-size:80px}
+  .look .tx{padding:40px}
+  .look .tx h3{font-size:26px;margin-bottom:10px}
+  .look .tx p{color:#c2cdda;font-size:14px;margin-bottom:18px}
+  /* domain comparison */
+  .domain{background:linear-gradient(120deg,#fff,#fbf8f1);border:1px solid var(--line);border-radius:20px;padding:36px;box-shadow:0 14px 36px rgba(14,27,46,.08)}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+  @media(max-width:680px){.cmp{grid-template-columns:1fr}}
+  .col{border-radius:14px;padding:22px;border:1px solid var(--line)}
+  .col.bad{background:#f7f4ee}
+  .col.good{background:#0e1b2e;color:#fff;border-color:#0e1b2e;position:relative;overflow:hidden}
+  .col.good::after{content:"RECOMENDADO";position:absolute;top:14px;right:-30px;transform:rotate(40deg);background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:4px 36px;letter-spacing:1px}
+  .col .ttl{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:800;margin-bottom:4px}
+  .col.bad .ttl{color:var(--muted)}.col.good .ttl{color:#ff9aa3}
+  .col .dom{font-family:ui-monospace,monospace;font-size:15px;font-weight:700;margin-bottom:16px;padding:9px 12px;border-radius:8px}
+  .col.bad .dom{background:#ece8df;color:#8a93a0}
+  .col.good .dom{background:rgba(255,255,255,.08);color:#8fe3b0}
+  .col li{list-style:none;font-size:13.5px;padding:7px 0 7px 26px;position:relative;border-bottom:1px solid rgba(0,0,0,.05)}
+  .col.good li{border-bottom:1px solid rgba(255,255,255,.08)}
+  .col li:last-child{border-bottom:none}
+  .col.bad li::before{content:"✕";position:absolute;left:2px;color:#c4554d;font-weight:800}
+  .col.good li::before{content:"✓";position:absolute;left:2px;color:#43d391;font-weight:800}
+  .col.bad li{color:#6b7480}
+  /* footer */
+  .fcta{background:linear-gradient(120deg,var(--red),#0e1b2e);color:#fff;text-align:center;padding:56px 30px;border-radius:20px;margin-top:8px}
+  .fcta h2{font-size:30px;margin-bottom:10px}.fcta p{color:#f0d7d9;margin-bottom:22px}
+  footer{background:var(--navy2);color:#8294ab;text-align:center;padding:24px;font-size:12px;margin-top:40px}
+  .fab{position:fixed;bottom:18px;right:18px;background:#25d366;color:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 10px 24px rgba(0,0,0,.3);text-decoration:none;z-index:60}
+</style>
+</head>
+<body>
+  <div class="note">Maqueta ilustrativa · web de ejemplo para DescoSale (no es el sitio real). Diseño y dominio propios, integrados con el agente, los drops y el centro de control.</div>
+  <div class="chrome">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="url"><span class="lock">🔒</span> <b>descosale.com</b> &nbsp;·&nbsp; tu dominio, tu marca</div>
+  </div>
+
+  <nav>
+    <div class="logo">Desco<b>Sale</b></div>
+    <div class="lk"><a href="#nuevo">Novedades</a><a href="#look">Lookbook</a><a href="#dominio">Por qué .com</a><a class="cart">🛍️ Carrito · 0</a></div>
+  </nav>
+
+  <header class="hero">
+    <div class="txt">
+      <div class="eye">Ropa americana original 🇺🇸</div>
+      <h1>Tu marca, tu tienda<em>tu dominio propio</em></h1>
+      <p>Marcas originales en stock limitado. Tu tienda con cara propia — no una más en un molde de plantilla.</p>
+      <div class="btns">
+        <a class="btn p" href="#nuevo">Ver lo nuevo</a>
+        <a class="btn s" href="#look">Explorar lookbook</a>
+      </div>
+    </div>
+    <div class="visual">
+      <div class="blob"></div>
+      <div class="big">🧥</div>
+      <div class="tags"><span>Tommy Hilfiger</span><span>Calvin Klein</span><span>North Face</span><span>New Balance</span></div>
+    </div>
+  </header>
+
+  <div class="mq"><div class="track">
+    <span>🚚 Envíos a todo el Perú</span><span>🔒 Compra segura</span><span><b>★</b> 100% original importado</span><span>📦 Stock limitado</span><span>💬 Atención por WhatsApp</span>
+    <span>🚚 Envíos a todo el Perú</span><span>🔒 Compra segura</span><span><b>★</b> 100% original importado</span><span>📦 Stock limitado</span><span>💬 Atención por WhatsApp</span>
+  </div></div>
+
+  <section id="nuevo">
+    <div class="eyebrow">Recién llegado</div>
+    <h2 class="t rev">Lo nuevo de esta semana</h2>
+    <p class="lead rev">Entra poco y se va rápido — lo de siempre. Lo que se agota activa la lista de espera automática.</p>
+    <div class="pgrid">
+      <div class="pc rev"><div class="im a"><span class="badge new">NUEVO</span>👕</div><div class="b"><div class="br">Tommy Hilfiger</div><h3>Polo clásico azul</h3><div class="pr">S/ 129</div><button class="add">Agregar</button></div></div>
+      <div class="pc rev"><div class="im b"><span class="badge hot">TOP</span>🧥</div><div class="b"><div class="br">Columbia</div><h3>Casaca outdoor negra</h3><div class="pr">S/ 289 <s>S/ 359</s></div><button class="add">Agregar</button></div></div>
+      <div class="pc rev"><div class="im c"><span class="badge few">QUEDAN 3</span>👟</div><div class="b"><div class="br">New Balance</div><h3>550 blancas</h3><div class="pr">S/ 299</div><button class="add">Agregar</button></div></div>
+      <div class="pc rev"><div class="im d"><span class="badge new">NUEVO</span>🧢</div><div class="b"><div class="br">Calvin Klein</div><h3>Gorra logo</h3><div class="pr">S/ 79</div><button class="add">Agregar</button></div></div>
+    </div>
+  </section>
+
+  <section id="look" style="padding-top:8px">
+    <div class="look rev">
+      <div class="ph">🕶️</div>
+      <div class="tx">
+        <div class="eye" style="color:#ff9aa3;display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800;margin-bottom:14px">Lookbook</div>
+        <h3>Arma tu look, no solo compres una prenda</h3>
+        <p>Combinaciones listas para que el cliente compre el outfit completo, no una prenda suelta — algo que una plantilla genérica de Shopify no te deja organizar a tu manera.</p>
+        <a class="btn p" href="#">Ver looks completos</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="dominio">
+    <div class="domain rev">
+      <div class="eyebrow">Tu casa vs. casa alquilada</div>
+      <h2 class="t" style="margin-bottom:6px">Por qué un dominio propio le gana a la tienda Shopify</h2>
+      <p class="lead">Hay dos caminos: <b>mejorar el diseño dentro de Shopify</b> (rápido, mantiene la plataforma) o <b>dar el salto a dominio propio</b> (control total). Esto compara la segunda — y lo que se gana al hacerla tuya de verdad.</p>
+      <div class="cmp">
+        <div class="col bad">
+          <div class="ttl">Tienda en plantilla (Shopify)</div>
+          <div class="dom">tienda.myshopify.com</div>
+          <ul>
+            <li>Se ve igual que miles de tiendas con el mismo tema</li>
+            <li>La marca es de la plantilla, no tuya</li>
+            <li>Difícil de recordar; Google te ve como “otra tienda Shopify”</li>
+            <li><b>Comisión por venta de la plataforma</b> (extra en Perú, sin Shopify Payments)</li>
+            <li>Pasarela y checkout atados a lo que permite la plataforma</li>
+            <li>Tus datos de clientes viven en casa ajena</li>
+          </ul>
+        </div>
+        <div class="col good">
+          <div class="ttl">Dominio + diseño propio</div>
+          <div class="dom">🔒 descosale.com</div>
+          <ul>
+            <li>Diseño único, hecho para DescoSale — no un molde</li>
+            <li><b>descosale.com</b> corto, propio y fácil de recordar</li>
+            <li>Apareces mejor en Google con tu propio nombre</li>
+            <li><b>Sin comisión por venta de la plataforma</b> — la venta entra completa</li>
+            <li><b>Tu propia pasarela de pago</b> (Yape, Izipay, Culqi, Mercado Pago…)</li>
+            <li>Tus datos y tu dirección, tuyos — integra agente, lista de espera y panel</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:8px">
+    <div class="fcta rev">
+      <h2>Tu marca merece su propia casa</h2>
+      <p>Mismo motor confiable por dentro — con tu dominio, tu diseño y todo tu ecosistema conectado por fuera.</p>
+      <a class="btn p" href="#" onclick="return false" style="background:#fff;color:var(--navy)">💬 Quiero mi web propia</a>
+    </div>
+  </section>
+
+  <footer>DescoSale · descosale.com · Ropa americana original · Piura &nbsp;|&nbsp; Maqueta de ejemplo creada por Workflow</footer>
+  <a class="fab" href="#" onclick="return false" title="WhatsApp">💬</a>
+
+  <script>
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+    document.querySelectorAll('.rev').forEach(el=>io.observe(el));
+    document.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{const c=document.querySelector('.cart');const n=parseInt(c.textContent.replace(/\D/g,''))+1;c.textContent='🛍️ Carrito · '+n;b.textContent='✓ Agregado';setTimeout(()=>b.textContent='Agregar',1200)}));
+  </script>
+</body>
+</html>

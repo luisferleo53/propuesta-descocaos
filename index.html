@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DescoSale — Workflow</title>
+  <style>
+    /* =========================================================
+       ENTREGABLE WORKFLOW · estándar v2 dark theme
+       Paleta verde-tinta + ocre/dorado · serif Georgia
+       Modelo: integración directa + mini-diagnóstico incluido
+       OFFLINE-FIRST · logo = imagen local; sin CDN.
+       ========================================================= */
+    :root {
+      --bg:#1a2530; --bg2:#232f37; --elev:#10181f; --ink:#e8ddc0; --ink2:#d6ccb4; --muted:#a59980;
+      --primary:#d4a857; --primary-h:#c79847; --accent:#b8862e; --accent-2:#d4a857; --accent-soft:rgba(184,134,46,0.20);
+      --border:rgba(184,134,46,0.22); --border-soft:rgba(184,134,46,0.12); --on-primary:#1e2a26; --dark:#0c1411; --dark2:#16201d;
+      --ok:#7fae8e; --bookred:#d4886a;
+      --r-sm:2px; --r-md:3px; --r-lg:6px; --r-xl:8px;
+      --fh:Georgia, "Times New Roman", "Bitstream Charter", serif;
+      --fb:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --fm:ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:var(--fb); line-height:1.65; color:var(--ink2); -webkit-font-smoothing:antialiased;
+      background-color:var(--bg);
+      background-image:
+        radial-gradient(ellipse at 85% 0%, rgba(212,168,87,0.10), transparent 55%),
+        radial-gradient(ellipse at 0% 100%, rgba(184,134,46,0.08), transparent 60%),
+        linear-gradient(160deg, #1a2530 0%, #222c34 50%, #2d3a45 100%);
+      background-attachment:fixed;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.92  0 0 0 0 0.72  0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      opacity: 0.35;
+    }
+    .layout, .fs-btn { position: relative; z-index: 1; }
+    h1,h2,h3,h4 { font-family:var(--fh); font-weight:400; line-height:1.18; letter-spacing:-0.005em; color:var(--ink); }
+    img { display:block; max-width:100%; }
+
+    .layout { display:grid; grid-template-columns:288px 1fr; min-height:100vh; }
+
+    /* ===== SIDEBAR ===== */
+    aside.sidebar { background:rgba(12,20,17,0.50); backdrop-filter:blur(6px); border-right:1px solid var(--border); padding:26px 24px 30px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+    aside.sidebar .wf-logo { width:138px; height:auto; margin-bottom:14px; filter:brightness(0) invert(1) opacity(0.92); }
+    aside.sidebar .doc-kicker { font-family:var(--fb); font-size:10px; letter-spacing:2.4px; color:var(--accent-2); text-transform:uppercase; margin-bottom:6px; font-weight:600; }
+    aside.sidebar .doc-for { font-family:var(--fh); font-size:21px; font-weight:400; font-style:italic; color:#fff8e6; line-height:1.2; }
+    aside.sidebar .doc-meta { font-family:var(--fb); font-size:11px; color:var(--muted); margin-top:4px; margin-bottom:22px; font-style:italic; }
+    .bp-h { display:block; width:100%; height:14px; color:var(--accent); opacity:.6; margin:18px 0; }
+    aside.sidebar nav.toc { margin-bottom:6px; }
+    aside.sidebar nav.toc .toc-label, aside.sidebar .links-block .links-label { font-family:var(--fb); font-size:10px; font-weight:700; letter-spacing:2px; color:var(--muted); margin-bottom:13px; text-transform:uppercase; }
+    aside.sidebar nav.toc a { display:flex; align-items:center; gap:12px; padding:10px 11px; margin-bottom:3px; color:rgba(232,221,192,0.78); text-decoration:none; font-size:14px; font-family:var(--fh); border-radius:var(--r-sm); border-left:2px solid transparent; transition:all .15s ease; }
+    aside.sidebar nav.toc a:hover, aside.sidebar nav.toc a.active { background:rgba(212,168,87,0.12); color:#fff8e6; border-left-color:var(--accent); font-style:italic; }
+    aside.sidebar nav.toc a .num { font-family:var(--fh); font-style:italic; font-size:14px; color:var(--accent-2); letter-spacing:0; width:22px; }
+    aside.sidebar .side-foot { margin-top:24px; padding-top:16px; border-top:1px dashed var(--border); font-family:var(--fm); font-size:9.5px; letter-spacing:1.4px; color:var(--muted); text-transform:uppercase; line-height:1.7; }
+    aside.sidebar .side-foot b { color:var(--accent-2); }
+
+    /* ===== MAIN ===== */
+    main.deck { padding:0; }
+
+    /* ===== COVER ===== */
+    section.cover { position:relative; overflow:hidden; padding:74px 56px 64px; border-bottom:2px solid var(--accent); background: radial-gradient(ellipse at 88% 12%, rgba(212,168,87,0.18), transparent 50%), linear-gradient(160deg, #1a2530 0%, #2d3a45 100%); }
+    section.cover::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--accent); opacity:0.6; }
+    section.cover .cv-grid { position:absolute; inset:0; background-image: repeating-linear-gradient(0deg, transparent 0 32px, rgba(212,168,87,0.06) 32px 33px); pointer-events:none; opacity:0.6; }
+    section.cover .cv-inner { position:relative; max-width:1080px; }
+    section.cover .wf-logo { width:118px; height:auto; margin-bottom:22px; filter:brightness(0) invert(1) opacity(0.92); }
+    section.cover .cv-kicker { font-family:var(--fm); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+    section.cover .cv-kicker::before { content:''; width:34px; height:1px; background:var(--accent); }
+    section.cover h1 { font-size:clamp(38px,5.8vw,64px); line-height:1.08; letter-spacing:-0.015em; margin-bottom:12px; font-weight:400; font-style:italic; color:#fff8e6; }
+    section.cover h1::after { content:''; display:block; width:120px; height:2px; background:var(--accent); margin-top:18px; }
+    section.cover .cv-sub { font-family:var(--fh); font-size:clamp(16px,2.1vw,22px); font-style:italic; font-weight:400; color:var(--accent-2); margin-bottom:22px; letter-spacing:0.005em; }
+    section.cover .cv-sub .dot { color:var(--accent); margin:0 8px; }
+    section.cover .cv-lead { font-size:16.5px; color:rgba(232,221,192,0.78); max-width:88ch; margin-bottom:28px; line-height:1.65; }
+    section.cover .cv-meta { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-family:var(--fm); font-size:12px; color:var(--muted); }
+    section.cover .cv-meta .pill { border:1px solid rgba(184,134,46,0.30); border-radius:999px; padding:5px 12px; background:rgba(255,255,255,0.04); color:rgba(232,221,192,0.85); }
+    section.cover .cv-meta .pill b { color:var(--accent-2); }
+    section.cover .cv-bar { height:2px; margin-top:32px; background:linear-gradient(90deg, var(--accent) 0%, var(--primary) 100%); max-width:520px; opacity:0.7; }
+
+    /* ===== SLIDES ===== */
+    section.slide { position:relative; max-width:980px; margin:38px auto; padding:0; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--r-md); box-shadow:0 1px 0 rgba(0,0,0,0.20), 0 14px 40px rgba(0,0,0,0.25); overflow:hidden; backdrop-filter:blur(4px); }
+    section.slide > .slide-pad { padding:54px 60px 58px; position:relative; }
+    section.slide .slide-accent { height:2px; background:linear-gradient(90deg, var(--accent), var(--accent-2) 80%); }
+    section.slide .bignum { position:absolute; top:36px; right:48px; font-family:var(--fh); font-weight:400; font-style:italic; font-size:140px; color:var(--accent-2); opacity:.12; line-height:1; user-select:none; letter-spacing:-0.04em; }
+    section.slide .section-num { display:inline-flex; align-items:center; gap:14px; font-family:var(--fb); font-size:11px; font-weight:600; letter-spacing:2.6px; color:var(--accent-2); text-transform:uppercase; margin-bottom:18px; }
+    section.slide .section-num::before { content:''; width:32px; height:1px; background:var(--accent); }
+    section.slide h1 { font-size:clamp(30px,3.9vw,42px); font-weight:400; font-style:italic; letter-spacing:-0.01em; margin-bottom:14px; color:#fff8e6; }
+    section.slide h2 { font-size:25px; font-weight:400; margin:44px 0 8px; color:#fff8e6; }
+    section.slide h2::after { content:''; display:block; width:50px; height:1px; background:var(--accent); margin-top:10px; opacity:0.7; }
+    section.slide h2 + .hint { margin-top:14px; margin-bottom:14px; }
+    section.slide h3 { font-size:19px; font-weight:500; margin:24px 0 12px; color:var(--accent-2); }
+    section.slide .subtitle { font-size:17px; color:rgba(232,221,192,0.78); margin-bottom:32px; line-height:1.7; max-width:62ch; font-family:var(--fh); font-style:italic; font-weight:400; }
+    section.slide p { margin-bottom:14px; color:rgba(232,221,192,0.78); max-width:66ch; }
+    section.slide strong { font-weight:600; color:#fff8e6; }
+    section.slide ul, section.slide ol { margin:0 0 16px 22px; }
+    section.slide li { margin-bottom:7px; color:rgba(232,221,192,0.78); }
+    .hint { color:var(--muted); font-size:13px; }
+    .sub-divider { display:block; width:100%; height:14px; color:var(--accent); opacity:.45; margin:34px 0 24px; }
+
+    .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity:1; transform:translateY(0); }
+
+    /* ===== STAT GRID ===== */
+    .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:26px 0; }
+    @media (max-width:700px){ .stat-grid { grid-template-columns:repeat(2,1fr); } }
+    .stat { background:transparent; border-top:1px solid var(--accent); border-bottom:1px solid var(--border); padding:22px 14px 18px; text-align:center; transition:all .2s ease; position:relative; }
+    .stat:hover { border-top-color:var(--primary); }
+    .stat .num { font-family:var(--fh); font-size:42px; font-weight:400; font-style:italic; color:var(--primary); display:block; line-height:1.05; letter-spacing:-0.015em; }
+    .stat .lbl { font-family:var(--fb); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:1.4px; margin-top:8px; font-weight:600; }
+
+    /* ===== SCORE VISUAL ===== */
+    .score-visual { background:linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(184,134,46,0.08) 100%); border:1px solid var(--border); border-radius:var(--r-lg); padding:26px 28px; margin:24px 0; position:relative; overflow:hidden; }
+    .score-visual::before { content:''; position:absolute; right:-30px; top:-30px; width:130px; height:130px; border-radius:50%; background:radial-gradient(circle, rgba(184,134,46,0.16), transparent 65%); }
+    .score-visual .lead { font-size:15.5px; color:var(--ink2); margin-bottom:18px; max-width:66ch; position:relative; }
+    .score-visual .lead strong { font-weight:600; color:var(--ink); }
+    .score-bar-row { display:flex; gap:16px; align-items:center; position:relative; }
+    .score-bar-wrap { flex:1; }
+    .score-bar { height:12px; background:rgba(122,138,128,0.16); border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+    .score-bar-fill { height:100%; background:linear-gradient(90deg, var(--primary) 0%, var(--accent) 55%, var(--accent-2) 100%); border-radius:999px; width:0; transition:width 1.5s cubic-bezier(0.22,0.61,0.36,1); }
+    .score-label { font-family:var(--fm); font-size:10px; color:var(--muted); letter-spacing:.5px; white-space:nowrap; }
+    .score-visual .interpret { font-size:13.5px; color:var(--muted); margin-top:16px; font-style:italic; position:relative; }
+
+    /* ===== FINDINGS ===== */
+    .findings { display:flex; flex-direction:column; gap:9px; margin:14px 0 0; }
+    .finding { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden; transition:all .2s ease; }
+    .finding.open { border-color:var(--primary); box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+    .finding-head { display:flex; align-items:center; gap:14px; padding:15px 18px; cursor:pointer; user-select:none; }
+    .finding-num { width:30px; height:30px; border-radius:50%; background:transparent; border:1px solid var(--accent); color:var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--fh); font-style:italic; font-weight:400; font-size:14px; flex-shrink:0; transition:all .2s ease; }
+    .finding.open .finding-num { background:var(--primary); color:var(--on-primary); }
+    .finding-title { flex:1; font-family:var(--fh); font-weight:500; font-size:15px; color:var(--ink); }
+    .finding-toggle { width:22px; color:var(--muted); transition:transform .2s ease; }
+    .finding.open .finding-toggle { transform:rotate(180deg); color:var(--primary); }
+    .finding-body { max-height:0; overflow:hidden; transition:max-height .35s ease; padding:0 18px; }
+    .finding.open .finding-body { max-height:560px; padding-bottom:18px; }
+    .finding-body p { font-size:14px; color:var(--ink2); max-width:none; }
+
+    /* ===== QUICK WINS ===== */
+    .quick-wins { margin:18px 0; }
+    .qw { display:grid; grid-template-columns:64px 1fr; gap:16px; padding:14px 18px; background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:var(--r-md); margin-bottom:9px; align-items:center; transition:transform .2s ease; }
+    .qw:hover { transform:translateX(2px); }
+    .qw.b { border-left-color:var(--primary); }
+    .qw-tag { font-family:var(--fb); font-size:10.5px; font-weight:700; letter-spacing:1.4px; color:var(--accent); text-align:center; padding:6px 4px; background:rgba(184,134,46,0.10); border-radius:var(--r-sm); border:1px solid rgba(184,134,46,0.25); text-transform:uppercase; }
+    .qw.b .qw-tag { color:var(--primary); background:rgba(0,0,0,0.10); }
+    .qw-text { font-size:14px; color:var(--ink2); }
+    .qw-text strong { font-weight:600; color:var(--ink); }
+
+    /* ===== DEMOS ===== */
+    .demo-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); padding:0; margin-bottom:26px; transition:box-shadow .25s ease; overflow:hidden; position:relative; }
+    .demo-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent); }
+    .demo-card:hover { box-shadow:0 12px 30px rgba(0,0,0,0.10); }
+    .demo-card .demo-top { padding:24px 26px 0; }
+    .demo-card .demo-tagrow { display:flex; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+    .demo-card .demo-badge { width:34px; height:34px; border-radius:50%; background:transparent; border:1.5px solid var(--accent); color:var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--fh); font-style:italic; font-weight:400; font-size:16px; flex-shrink:0; }
+    .demo-card .demo-tag { font-family:var(--fb); font-size:10.5px; font-weight:600; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+    .demo-card h3 { margin:0 0 12px; font-size:23px; font-weight:400; font-style:italic; color:var(--ink); letter-spacing:-0.005em; }
+    .demo-card .demo-body { color:var(--ink2); font-size:14.5px; padding-bottom:8px; }
+    .demo-card .demo-body ul { margin-top:8px; }
+    .demo-card .demo-body p { max-width:68ch; }
+    .demo-card .demo-foot { padding:12px 26px 22px; font-size:13px; font-style:italic; color:var(--muted); border-top:1px dashed var(--border); margin-top:6px; }
+    .demo-card .demo-actions { padding:4px 26px 14px; }
+    .demo-card .open-link { display:inline-flex; align-items:center; gap:8px; padding:10px 22px; background:var(--primary); color:var(--on-primary); text-decoration:none; border-radius:var(--r-sm); font-family:var(--fb); font-size:13px; font-weight:600; letter-spacing:0.3px; transition:all .2s ease; }
+    .demo-card .open-link:hover { background:var(--primary-h); transform:translateY(-1px); }
+    .demo-card .demo-frame-wrap { padding:0 26px 6px; }
+    .demo-card iframe { width:100%; height:680px; border:1px solid var(--border); border-radius:var(--r-md); background:#0e1b2e; display:block; }
+    aside.sidebar .links-block .links-label { font-family:var(--fb); font-size:10px; font-weight:700; letter-spacing:2px; color:var(--muted); margin-bottom:13px; text-transform:uppercase; }
+    aside.sidebar .links-block ul { list-style:none; }
+    aside.sidebar .links-block li { margin-bottom:7px; }
+    aside.sidebar .links-block a { color:rgba(232,221,192,0.78); text-decoration:none; font-size:13px; display:flex; align-items:center; gap:8px; line-height:1.4; }
+    aside.sidebar .links-block a:hover { color:var(--accent-2); text-decoration:underline; }
+    aside.sidebar .links-block a::before { content:"›"; color:var(--accent); font-weight:700; }
+
+    /* ===== TIMELINE / PHASES ===== */
+    .timeline { position:relative; padding-left:34px; margin:24px 0; }
+    .timeline::before { content:''; position:absolute; left:13px; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg, var(--primary), var(--accent) 60%, var(--accent-2)); opacity:.4; }
+
+    /* ===== VOLUME GRID (cuantificación) ===== */
+    .volume-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:20px 0 0; }
+    @media (max-width:780px) { .volume-grid { grid-template-columns:repeat(2,1fr); } }
+    .vol-card { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--accent); padding:20px 18px; border-radius:0 var(--r-sm) var(--r-sm) 0; transition:all 0.22s ease; }
+    .vol-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,0.08); border-left-color:var(--primary); }
+    .vol-card .vol-num { font-family:var(--fh); font-style:italic; font-size:34px; color:var(--primary); line-height:1; font-weight:400; letter-spacing:-0.02em; }
+    .vol-card .vol-label { font-family:var(--fb); font-size:10.5px; color:var(--accent); letter-spacing:1.6px; text-transform:uppercase; font-weight:700; margin:7px 0 11px; }
+    .vol-card .vol-note { font-size:12.5px; color:var(--ink2); line-height:1.55; }
+    .vol-card .vol-note strong { color:var(--bookred); font-weight:600; }
+
+    /* ===== PILAR PILLS (en demos) ===== */
+    .pilar-pill { display:inline-flex; align-items:center; gap:6px; font-family:var(--fb); font-size:9.5px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; padding:4px 10px; border-radius:11px; border:1px solid; }
+    .pilar-pill::before { content:''; width:6px; height:6px; border-radius:50%; }
+    .pilar-pill.estr { color:#9fb3cf; background:rgba(61,77,99,0.18); border-color:rgba(120,150,190,0.40); }
+    .pilar-pill.estr::before { background:#9fb3cf; }
+    .pilar-pill.tec { color:#e0b766; background:rgba(184,134,46,0.14); border-color:rgba(184,134,46,0.45); }
+    .pilar-pill.tec::before { background:#e0b766; }
+    .pilar-pill.intel { color:#c99fcb; background:rgba(122,79,124,0.18); border-color:rgba(170,120,172,0.40); }
+    .pilar-pill.intel::before { background:#c99fcb; }
+    .pilar-pill.crec { color:#8fcfa9; background:rgba(79,122,100,0.18); border-color:rgba(120,180,145,0.40); }
+    .pilar-pill.crec::before { background:#8fcfa9; }
+
+    /* ===== HOJA DE RUTA ===== */
+    .roadmap { margin:30px 0 16px; position:relative; }
+    .roadmap-track { display:grid; grid-template-columns:repeat(4,1fr); gap:0; position:relative; }
+    @media (max-width:880px) { .roadmap-track { grid-template-columns:1fr; gap:14px; } }
+    .roadmap-track::before { content:''; position:absolute; top:36px; left:8%; right:8%; height:2px; background:linear-gradient(90deg, var(--accent), var(--primary)); opacity:0.35; z-index:0; }
+    @media (max-width:880px) { .roadmap-track::before { display:none; } }
+    .roadmap-step { position:relative; z-index:1; padding:0 12px; text-align:left; }
+    .roadmap-step .step-circle { width:72px; height:72px; border-radius:50%; background:var(--elev); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--fh); font-style:italic; font-size:28px; color:var(--accent); margin-bottom:18px; position:relative; }
+    .roadmap-step.current .step-circle { background:var(--primary); border-color:var(--primary); color:var(--on-primary); box-shadow:0 0 0 4px rgba(0,0,0,0.12); }
+    .roadmap-step .step-circle .step-ic { font-style:normal; font-size:22px; }
+    .roadmap-step .step-label { font-family:var(--fb); font-size:10.5px; color:var(--accent); letter-spacing:1.8px; text-transform:uppercase; font-weight:700; margin-bottom:5px; }
+    .roadmap-step h4 { font-family:var(--fh); font-style:italic; font-size:18px; color:var(--ink); font-weight:400; margin-bottom:8px; line-height:1.2; }
+    .roadmap-step p { font-size:13px; color:var(--ink2); line-height:1.55; max-width:24ch; }
+    .roadmap-step .step-dur { display:inline-block; margin-top:8px; font-family:var(--fm); font-size:10.5px; color:var(--muted); letter-spacing:0.5px; font-style:italic; }
+
+    .roadmap-options { margin-top:32px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:780px) { .roadmap-options { grid-template-columns:1fr; } }
+    .ropt { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--ok); padding:16px 20px; border-radius:0 var(--r-sm) var(--r-sm) 0; }
+    .ropt .ropt-tag { font-family:var(--fb); font-size:10px; font-weight:700; letter-spacing:1.6px; color:var(--ok); text-transform:uppercase; margin-bottom:6px; }
+    .ropt h5 { font-family:var(--fh); font-style:italic; font-size:16px; color:var(--ink); font-weight:400; margin-bottom:5px; }
+    .ropt p { font-size:12.5px; color:var(--ink2); line-height:1.55; }
+
+    .footer-note { font-size:13px; font-style:italic; color:var(--muted); margin-top:28px; padding-top:16px; border-top:1px dashed var(--border); max-width:72ch; }
+
+    /* ===== CLOSING BAND ===== */
+    section.closing { background:linear-gradient(160deg, #1e2a26 0%, #16201d 60%, #0f1815 100%); color:#d6ccb4; padding:64px 56px; position:relative; overflow:hidden; }
+    section.closing::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent); }
+    section.closing .cl-inner { position:relative; max-width:980px; margin:0 auto; }
+    section.closing .wf-logo { width:132px; height:auto; margin-bottom:16px; filter:brightness(0) invert(1) opacity(0.88); }
+    section.closing .cl-tag { font-family:var(--fb); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--accent-2); margin-bottom:14px; font-weight:600; }
+    section.closing .cl-pillars { display:flex; flex-wrap:wrap; gap:9px; margin:18px 0 20px; }
+    section.closing .cl-pillars span { font-family:var(--fb); font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:#e8ddc0; border:1px solid rgba(184,134,46,0.4); border-radius:2px; padding:6px 13px; font-weight:500; }
+    section.closing p { color:#b8ab8e; font-size:14px; max-width:70ch; line-height:1.75; }
+    section.closing p strong { color:#e8ddc0; }
+
+    section.closing .cta-card { background:rgba(184,134,46,0.10); border:1px solid rgba(184,134,46,0.40); border-radius:6px; padding:22px 26px; margin:20px 0 24px; display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
+    section.closing .cta-card .cta-text { flex:1; min-width:240px; }
+    section.closing .cta-card .cta-text .cta-kicker { font-family:var(--fb); font-size:10.5px; color:var(--accent-2); letter-spacing:2.2px; text-transform:uppercase; font-weight:700; margin-bottom:6px; }
+    section.closing .cta-card .cta-text h3 { color:#fff8e6; font-size:22px; font-family:var(--fh); font-style:italic; font-weight:400; margin-bottom:6px; }
+    section.closing .cta-card .cta-text p { color:#b8ab8e; font-size:13.5px; line-height:1.6; margin-bottom:0; max-width:none; }
+    section.closing .cta-button { display:inline-flex; align-items:center; gap:10px; padding:14px 28px; background:var(--accent); color:#1e2a26; font-family:var(--fb); font-size:13.5px; font-weight:700; letter-spacing:0.5px; border:1px solid var(--accent); border-radius:var(--r-sm); text-decoration:none; transition:all 0.2s; }
+    section.closing .cta-button:hover { background:#c79847; transform:translateY(-1px); }
+
+    /* ===== FASES COMPACT ===== */
+    .fases-compact { display:grid; grid-template-columns:repeat(2,1fr); gap:14px 22px; margin:26px 0 30px; }
+    @media (max-width:760px) { .fases-compact { grid-template-columns:1fr; } }
+    .fase-mini { display:grid; grid-template-columns:42px 1fr; gap:14px; align-items:start; padding:14px 16px; background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:0 var(--r-sm) var(--r-sm) 0; transition:all 0.2s ease; }
+    .fase-mini:hover { background:#2a3640; }
+    .fase-mini .fase-n { font-family:var(--fh); font-style:italic; font-size:24px; color:var(--accent-2); line-height:1; padding-top:2px; font-weight:400; }
+    .fase-mini .fase-c h4 { font-family:var(--fb); font-size:14px; color:#fff8e6; font-weight:700; margin-bottom:5px; letter-spacing:0.1px; }
+    .fase-mini .fase-c p { font-size:12.5px; color:rgba(232,221,192,0.72); line-height:1.55; margin:0; max-width:none; }
+
+    /* ===== RECAP MERGED ===== */
+    .recap-merged { display:grid; grid-template-columns:1fr 1fr; gap:0; background:rgba(184,134,46,0.06); border:1px solid var(--border); border-radius:var(--r-md); margin:24px 0; overflow:hidden; }
+    @media (max-width:780px) { .recap-merged { grid-template-columns:1fr; } }
+    .recap-merged .rm-left, .recap-merged .rm-right { padding:24px 28px; }
+    .recap-merged .rm-left { border-right:1px solid var(--border); }
+    @media (max-width:780px) { .recap-merged .rm-left { border-right:none; border-bottom:1px solid var(--border); } }
+    .recap-merged .rm-kicker { font-family:var(--fb); font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:8px; }
+    .recap-merged h3 { font-family:var(--fh); font-style:italic; font-size:20px; color:#fff8e6; font-weight:400; margin-bottom:10px; }
+    .recap-merged h3 em { color:var(--accent-2); font-style:italic; }
+    .recap-merged p { font-size:13.5px; color:rgba(232,221,192,0.80); line-height:1.6; margin:0; max-width:none; }
+    .recap-merged p strong { color:#fff8e6; }
+    .recap-merged ul { list-style:none; margin:0; padding:0; }
+    .recap-merged li { font-size:13px; color:rgba(232,221,192,0.78); line-height:1.55; padding:7px 0 7px 22px; position:relative; border-bottom:1px dotted rgba(184,134,46,0.18); }
+    .recap-merged li:last-child { border-bottom:none; }
+    .recap-merged li::before { content:'✦'; position:absolute; left:0; top:7px; color:var(--accent); font-family:var(--fh); font-size:11px; }
+    .recap-merged li strong { color:#fff8e6; font-weight:600; }
+
+    /* ===== FULLSCREEN BTN ===== */
+    .fs-btn { position:fixed; bottom:22px; right:22px; z-index:1000; width:48px; height:48px; border-radius:50%; background:var(--primary); color:var(--on-primary); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(23,26,33,0.22); transition:transform .2s ease, background .2s ease; }
+    .fs-btn:hover { background:var(--primary-h); transform:translateY(-2px) scale(1.04); }
+    .fs-btn svg { width:20px; height:20px; }
+    .fs-btn .icon-exit { display:none; }
+    body.is-fs .fs-btn .icon-enter { display:none; }
+    body.is-fs .fs-btn .icon-exit { display:block; }
+    .fs-btn .label { position:absolute; right:60px; background:var(--ink); color:#fff; padding:7px 12px; border-radius:var(--r-md); font-size:12px; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+    .fs-btn:hover .label { opacity:1; }
+    body.is-fs .layout { grid-template-columns:1fr; }
+    body.is-fs aside.sidebar { display:none; }
+    body.is-fs section.cover, body.is-fs section.closing { padding-left:80px; padding-right:80px; }
+    body.is-fs section.slide { max-width:1180px; }
+
+    @media print {
+      body { background:white; }
+      .layout { grid-template-columns:1fr; }
+      aside.sidebar, .fs-btn { display:none; }
+      section.cover, section.closing { padding:18mm; }
+      section.slide { max-width:100%; margin:0; border:none; box-shadow:none; border-radius:0; page-break-after:always; }
+      section.slide > .slide-pad { padding:18mm; }
+      .phase-body, .finding-body { max-height:none !important; padding-bottom:18px !important; }
+      .finding, .demo-card { break-inside:avoid; }
+      section.slide .bignum { display:none; }
+    }
+    @media (max-width:900px) {
+      .layout { grid-template-columns:1fr; }
+      aside.sidebar { position:static; height:auto; border-right:none; border-bottom:1px solid var(--border); }
+      section.cover { padding:40px 24px; }
+      section.slide { margin:20px 16px; }
+      section.slide > .slide-pad { padding:34px 22px 38px; }
+      section.slide .bignum { font-size:80px; right:18px; top:20px; }
+      section.closing { padding:40px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+
+    <!-- ============== SIDEBAR ============== -->
+    <aside class="sidebar">
+      <img class="wf-logo" src="assets/workflow-logo-stacked.png" alt="Workflow">
+      <div class="doc-kicker">Documento de trabajo</div>
+      <div class="doc-for">DescoSale</div>
+      <div class="doc-meta">Mini-diagnóstico · 17 jun 2026</div>
+
+      <svg class="bp-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="20" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <line x1="220" y1="12" x2="380" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text>
+      </svg>
+
+      <nav class="toc" id="toc">
+        <div class="toc-label">Contenido</div>
+        <a href="#diag" data-section="diag"><span class="num">01</span>Mini-diagnóstico</a>
+        <a href="#demos" data-section="demos"><span class="num">02</span>Qué integramos</a>
+        <a href="#ruta" data-section="ruta"><span class="num">03</span>Cómo trabajamos</a>
+        <a href="#next" data-section="next"><span class="num">04</span>Por qué Workflow</a>
+      </nav>
+
+      <svg class="bp-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="40" y1="12" x2="170" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <line x1="230" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <circle cx="200" cy="12" r="2" fill="currentColor"/>
+      </svg>
+
+      <div class="links-block">
+        <div class="links-label">Ver demos en grande</div>
+        <ul>
+          <li><a href="kits-corridos/agente-whatsapp.html" target="_blank">Agente de ventas en WhatsApp</a></li>
+          <li><a href="kits-corridos/drops-lista-espera.html" target="_blank">Demanda y reposición</a></li>
+          <li><a href="kits-corridos/web-propia.html" target="_blank">Web propia (dominio propio)</a></li>
+          <li><a href="kits-corridos/crm-panel.html" target="_blank">Centro de control (+ importaciones)</a></li>
+        </ul>
+      </div>
+
+      <div class="side-foot">WORKFLOW<br><b>Evolución estructural</b><br>Estructura · Tecnología<br>Inteligencia · Crecimiento</div>
+    </aside>
+
+    <!-- ============== MAIN ============== -->
+    <main class="deck">
+
+      <!-- ========== COVER ========== -->
+      <section class="cover">
+        <div class="cv-grid"></div>
+        <div class="cv-inner">
+          <img class="wf-logo" src="assets/workflow-logo-stacked.png" alt="Workflow">
+          <div class="cv-kicker">Documento de trabajo</div>
+          <h1>DescoSale</h1>
+          <div class="cv-sub">Qué vemos <span class="dot">·</span> qué integramos <span class="dot">·</span> hacia dónde puede crecer</div>
+          <p class="cv-lead">Una lectura honesta de la tienda desde fuera, cuatro integraciones concretas para ordenar la <strong>operación interna</strong> de tu negocio de ropa, y cómo trabajaríamos juntos para implementarlas. No te vendemos una auditoría aparte: el <em>mini-diagnóstico</em> va incluido en lo que contrates. Nosotros lo montamos; lo opera tu equipo.</p>
+          <div class="cv-meta">
+            <span class="pill">Preparado por <b>Workflow</b></span>
+            <span class="pill">17 de junio de 2026</span>
+            <span class="pill">Para <b>DescoSale</b> · Lorenzo Guerra · Piura</span>
+            <span class="pill">4 secciones · 4 integraciones</span>
+          </div>
+          <div class="cv-bar"></div>
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 1 — MINI-DIAGNÓSTICO ========== -->
+      <section id="diag" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">01</div>
+          <span class="section-num">01 — Mini-diagnóstico</span>
+          <h1>Lo que se ve de DescoSale desde fuera</h1>
+          <p class="subtitle">Lectura del negocio antes de entrar — la tienda, cómo se atiende y cómo se mueve por dentro. La foto del estado actual, con foco en lo operativo.</p>
+
+          <div class="reveal stat-grid" id="stats">
+            <div class="stat"><span class="num" data-target="18" data-suffix=" m">0</span><span class="lbl">Meses de la EIRL (nueva)</span></div>
+            <div class="stat"><span class="num" data-target="320">0</span><span class="lbl">Productos en catálogo</span></div>
+            <div class="stat"><span class="num" data-target="39" data-suffix="+">0</span><span class="lbl">Marcas (Tommy, CK, North Face…)</span></div>
+            <div class="stat"><span class="num" data-target="100" data-suffix="%">0</span><span class="lbl">Ropa original importada</span></div>
+          </div>
+
+          <div class="reveal score-visual" id="scoreVisual">
+            <p class="lead"><strong>Un negocio joven con demanda real y un producto que rota — sostenido por una operación que todavía se lleva de memoria.</strong> DescoSale vende ropa original importada en stock limitado — por eso mucho aparece "Agotado": entra poco y se va rápido. Eso no es un problema, es señal de que la demanda supera a la oferta. El reto tampoco es vender más fuerte; es <strong>ordenar lo interno</strong>: registrar la demanda de lo agotado para saber qué reponer, controlar las importaciones, automatizar la atención repetitiva y tener una sola vista del negocio. Cosas que montamos nosotros y opera tu equipo.</p>
+            <div class="score-bar-row">
+              <div class="score-bar-wrap"><div class="score-bar"><div id="scoreFill" class="score-bar-fill" data-width="62"></div></div></div>
+              <span class="score-label">tracción comercial · capa de sistemas</span>
+            </div>
+            <p class="interpret">Esto es un mapa de fortalezas y huecos, no una nota.</p>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Hallazgos clave</h2>
+          <p class="reveal hint">Toca cada uno para ver el detalle.</p>
+          <div class="findings reveal">
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">1</div><div class="finding-title">Vendes rápido lo que importas — pero la demanda de lo agotado hoy se evapora</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>Importas original en stock limitado y rota rápido — buena señal. El problema es lo que pasa cuando alguien quiere algo que ya se agotó: hoy ve "Agotado" y se va, y no hay forma de avisarle cuando vuelve ni de saber cuánta gente quería ese ítem. Esa lista de "los que querían y no alcanzaron" es oro: te dice qué reponer, qué traer del próximo viaje, y a quién avisarle primero. Hoy se pierde en el aire.</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">2</div><div class="finding-title">Las compras e importaciones se manejan de memoria</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>Traes ropa original en lotes desde EE.UU. — ese es el corazón del negocio. Pero hoy qué se compró, cuánto costó por prenda, cuándo llega cada lote y qué conviene traer la próxima vez vive en la cabeza y en notas sueltas. Sin un control de lotes y costos, es fácil traer de más lo que no rota y quedarse corto en lo que la gente sí pide. El dinero parado en stock equivocado es el costo más silencioso del negocio — y se ataca con datos, no con corazonada.</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">3</div><div class="finding-title">Las ventas por WhatsApp se atienden a mano, en un número compartido</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>El +51 937 211 721 atiende las consultas de ropa (y antes también moto). Las preguntas se repiten: "¿hay esta talla?", "¿cuánto cuesta?", "¿cómo pago?", "¿hacen envío?". Responderlas una por una a mano consume horas y, en un pico de demanda, los mensajes se acumulan y se pierden pedidos por demora. Un agente que conteste lo repetible al instante (y pase a una persona lo que de verdad lo necesita) libera tiempo y no deja caer ningún mensaje. Lo opera tu equipo; nosotros lo dejamos montado.</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">4</div><div class="finding-title">Los clientes-marca se administran a mano — sin registro de entregables ni cobros</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>Además de la tienda, tienes clientes que te contratan (marcas como Yamaha, DFSK). Eso es una segunda línea del negocio con su propia <strong>administración interna</strong>: qué le prometiste a cada cliente, para cuándo, qué ya entregaste y quién te debe pagar. Hoy vive en chats sueltos — se traspapelan entregas y se diluyen cobros. No hablamos de hacer marketing: hablamos de ordenar el registro y la cobranza de esa línea, con la misma claridad que la tienda.</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">5</div><div class="finding-title">Tienes el negocio en piezas sueltas — y falta una vista única</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>La tienda en Shopify, la atención por WhatsApp por su lado, las importaciones en notas, la administración de clientes-marca en chats, DescoMotos en pausa (la web ya no responde). Cada cosa con sus números en su sitio. No hay un tablero que te diga, de un vistazo, cuánto vendió la tienda esta semana, qué se está agotando, cuántos clientes recurrentes tienes y qué clientes-marca te deben entrega o pago. Esa vista única es la diferencia entre "siento que va bien" y "sé exactamente cómo va".</p></div>
+            </div>
+          </div>
+
+          <h2 class="reveal">3 quick wins</h2>
+          <p class="reveal hint">Las tres corren <strong style="color:var(--ink);font-style:normal;">dentro de tu Shopify, sin pagar alojamiento extra</strong> — usan lo que tu plan ya incluye (tu tema + las automatizaciones nativas). El trabajo no es el software: es <strong style="color:var(--ink);font-style:normal;">dejarlas funcionando bien</strong>, algo que casi nadie configura con certeza. Nosotros las montamos en días.</p>
+          <div class="reveal quick-wins">
+            <div class="qw"><div class="qw-tag">QW · 1</div><div class="qw-text"><strong>Lista de espera de lo agotado — dentro de tu Shopify.</strong> Un "avísame cuando vuelva" en cada producto agotado que captura quién lo espera y le avisa solo al reponer. Montado en tu tema con la automatización nativa, sin app de pago ni servidor aparte. Lo difícil no es ponerlo: es que no falle al cruzar con tu stock — eso lo dejamos andando.</div></div>
+            <div class="qw"><div class="qw-tag">QW · 2</div><div class="qw-text"><strong>Las automatizaciones que tu Shopify puede hacer solo… si se configuran bien.</strong> Con Shopify Flow (ya incluido en tu plan, costo cero): aviso cuando una talla está por agotarse, etiqueta automática al cliente que ya compró 3+ veces y marca de "pedido grande / prioritario". El motor ya lo tienes; ponerlo a trabajar fino es lo que casi nadie hace.</div></div>
+            <div class="qw b"><div class="qw-tag">QW · 3</div><div class="qw-text"><strong>Que ningún pedido se pierda ni se atrase — con reglas dentro de Shopify.</strong> Flujo automático de cada pedido (etiqueta → por preparar → enviado), avisos de los que llevan rato sin moverse y alertas de qué reponer antes de quedarte en cero. Todo con las reglas nativas de tu tienda, sin hosting extra. Ordenarlo así toma criterio; el resultado es que no se te escapa ninguno.</div></div>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Lo que se mueve hoy — en cifras estimadas</h2>
+          <p class="reveal hint">Aproximaciones a partir de tu rubro, tu catálogo y tu operación. El mini-diagnóstico las afina con tus datos reales.</p>
+          <div class="reveal volume-grid">
+            <div class="vol-card">
+              <div class="vol-num">320</div>
+              <div class="vol-label">Productos en línea</div>
+              <div class="vol-note">Catálogo activo en Shopify con 39+ marcas premium. Una parte importante marcada <strong>"Agotado"</strong> — demanda que hoy no se captura.</div>
+            </div>
+            <div class="vol-card">
+              <div class="vol-num">~78</div>
+              <div class="vol-label">Ítems agotados ahora</div>
+              <div class="vol-note">Cada uno es demanda que hoy <strong>no se registra</strong> — la señal de qué volver a traer en el próximo lote.</div>
+            </div>
+            <div class="vol-card">
+              <div class="vol-num">3</div>
+              <div class="vol-label">Lotes de importación en curso</div>
+              <div class="vol-note">Compras que hoy se siguen de memoria. <strong>Controlar lote y costo</strong> evita stock parado y quiebres.</div>
+            </div>
+            <div class="vol-card">
+              <div class="vol-num">2 + 1</div>
+              <div class="vol-label">Líneas sin admin unificado</div>
+              <div class="vol-note">Tienda, clientes-marca y la atención por WhatsApp, cada una por su lado. <strong>Una vista interna</strong> las junta.</div>
+            </div>
+          </div>
+          <p class="reveal" style="font-size:14px; color:var(--muted); font-style:italic; margin-top:18px;">Estas cifras son aproximaciones del orden de magnitud — para <strong style="color:var(--ink); font-style:normal;">poner número al potencial</strong>, no son tus cifras reales. El mini-diagnóstico incluido mide lo real, mirando tu Shopify y tus números.</p>
+
+          <p class="footer-note">Esto es solo la capa visible desde fuera. Cuando entremos, el mini-diagnóstico exprés mira lo que no se ve: cómo se mueve el stock, de dónde vienen las ventas, cuánto repite un cliente, y dónde se está yendo tiempo o plata que se puede recuperar.</p>
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 2 — QUÉ INTEGRAMOS ========== -->
+      <section id="demos" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">02</div>
+          <span class="section-num">02 — Qué integramos</span>
+          <h1>Cuatro integraciones pensadas para DescoSale</h1>
+          <p class="subtitle">Si los quick wins viven <em>dentro</em> de tu Shopify, estas integraciones son el <strong style="color:var(--ink); font-style:normal;">siguiente nivel</strong>: <strong style="color:var(--ink); font-style:normal;">apps propias y operación que va más allá de lo que Shopify hace</strong> — conectadas a tu tienda pero corriendo por fuera. Y son <strong style="color:var(--ink); font-style:normal;">tuyas</strong>, no software alquilado con mensualidad. Se conectan entre sí (el agente atiende, la demanda alimenta la reposición, todo llega a un tablero). <strong style="color:var(--ink); font-style:normal;">Empezamos por la que más mueve la aguja</strong>, no todas a la vez. Las montamos nosotros; las opera tu equipo. Marcadas con su pilar: Estructura, Tecnología, Inteligencia o Crecimiento.</p>
+
+          <h2 class="reveal" style="margin-top:8px;">Cara cliente — lo que ve tu comprador</h2>
+          <p class="reveal hint">Lo que toca al cliente de la tienda.</p>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">1</div><span class="demo-tag">Tu agente en WhatsApp</span><span class="pilar-pill intel">Inteligencia</span></div>
+              <h3>Un vendedor digital que atiende 24/7 en tu WhatsApp</h3>
+              <div class="demo-body">
+                <p>Una <strong>app propia conectada a tu Shopify</strong> que corre por fuera (Shopify no hace esto solo): contesta al instante lo que hoy respondes a mano, sobre todo cuando caen muchos mensajes a la vez. La montamos nosotros; la opera tu equipo. Para DescoSale:</p>
+                <ul>
+                  <li><strong>Responde talla, precio, stock y formas de pago</strong> — lee del catálogo real, nunca inventa</li>
+                  <li><strong>Reconoce qué producto le interesa al cliente</strong> — si llega desde un post o un link, ya sabe de qué prenda habla</li>
+                  <li><strong>Cierra el pedido o lo aparta</strong> — guía el pago (tarjeta o el método que uses) y registra la venta</li>
+                  <li><strong>Si algo está agotado, ofrece avisar cuando vuelva</strong> — lo conecta con demanda y reposición (pieza 2)</li>
+                  <li><strong>Pasa a un humano lo que lo necesita</strong> — un reclamo, un caso especial; nunca te deja mal por adivinar</li>
+                </ul>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/agente-whatsapp.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/agente-whatsapp.html" loading="lazy" title="Demo agente WhatsApp DescoSale"></iframe></div>
+            <div class="demo-foot">Ejemplo de lo que construiríamos a medida, en la marca de DescoSale.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">2</div><span class="demo-tag">Demanda y reposición</span><span class="pilar-pill intel">Inteligencia</span></div>
+              <h3>Lo agotado deja de perderse: se vuelve dato de reposición</h3>
+              <div class="demo-body">
+                <p>El quick win pone el "avísame" <em>dentro</em> de Shopify. Esta es la versión grande: una <strong>app propia</strong> (no un SaaS que te cobra por contacto) que junta la demanda de <strong>todos tus canales</strong> — tienda, WhatsApp y web — la ordena por prioridad y la conecta con tus compras. Para DescoSale:</p>
+                <ul>
+                  <li><strong>Demanda de lo agotado, de todos los canales</strong> — no solo de la web; también lo que preguntan por WhatsApp queda registrado</li>
+                  <li><strong>Ranking de lo más esperado</strong> — qué reponer, ordenado por demanda real, no por corazonada</li>
+                  <li><strong>Alimenta tus importaciones</strong> — esa lista es la base de qué traer en el próximo lote (se ve en el centro de control, pieza 4)</li>
+                  <li><strong>Aviso automático al reponer</strong> — cuando vuelve a entrar, avisa solo a quien estaba en lista</li>
+                  <li><strong>Tuya, sin mensualidad por contacto</strong> — vive en una app propia, no en un servicio que cobra por cada cliente registrado</li>
+                </ul>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/drops-lista-espera.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/drops-lista-espera.html" loading="lazy" title="Demo demanda y reposición DescoSale"></iframe></div>
+            <div class="demo-foot">Ejemplo de lo que construiríamos a medida para tu operación.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">3</div><span class="demo-tag">Tu web propia</span><span class="pilar-pill crec">Crecimiento</span></div>
+              <h3>Una tienda con diseño y dominio propios — no una más en plantilla</h3>
+              <div class="demo-body">
+                <p>Hoy tu tienda corre en Shopify y se ve como miles de tiendas con el mismo tema. Hay <strong>dos caminos</strong>: mejorar el diseño dentro de Shopify (rápido, mantiene la plataforma) o dar el salto a un <strong>dominio propio</strong>. Esta demo muestra la segunda — y lo que se gana. Para DescoSale:</p>
+                <ul>
+                  <li><strong>Diseño único, hecho para DescoSale</strong> — editorial, con lookbook y novedades, no un molde genérico que se ve igual que el resto</li>
+                  <li><strong>Tu dominio: descosale.com</strong> — corto, propio y fácil de recordar; un <em>.myshopify</em> genérico no</li>
+                  <li><strong>Sin comisión por venta de la plataforma</strong> — en Shopify pagas comisión extra por venta (en Perú no hay Shopify Payments); con web propia la venta entra completa</li>
+                  <li><strong>Tu propia pasarela de pago</strong> — eliges la tuya (Yape, Izipay, Culqi, Mercado Pago…), no la que te imponga la plataforma</li>
+                  <li><strong>Tus datos y tu dirección, tuyos</strong> — y todo conectado: agente, lista de espera y centro de control en un solo lugar</li>
+                </ul>
+                <p style="font-size:13px;color:var(--muted);font-style:italic;margin-top:6px">Si prefieres no salir de Shopify, también podemos mejorar el diseño ahí mismo (código a medida que se integra a tu tema).</p>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/web-propia.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/web-propia.html" loading="lazy" title="Demo web propia DescoSale"></iframe></div>
+            <div class="demo-foot">Ejemplo de lo que construiríamos a medida, en la marca de DescoSale — con tu dominio propio.</div>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Cara interna — lo que opera tu equipo</h2>
+          <p class="reveal hint">El motor del negocio que hoy se lleva de memoria. Lo montamos nosotros; lo opera tu equipo.</p>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">4</div><span class="demo-tag">Tu centro de control</span><span class="pilar-pill intel">Inteligencia</span><span class="pilar-pill estr">Estructura</span></div>
+              <h3>Todo el negocio por dentro — en un solo tablero</h3>
+              <div class="demo-body">
+                <p>Una <strong>app propia tuya</strong> (no un SaaS con mensualidad) que corre por fuera de Shopify pero lee sus datos, y suma lo que Shopify no ve: tu WhatsApp, tus importaciones y tus clientes-marca. Une la operación completa en una pantalla, sin abrir cinco apps ni sumar a mano. Tiene pestañas <strong>Resumen · Ventas · Importaciones · Clientes-marca</strong>. Para DescoSale:</p>
+                <ul>
+                  <li><strong>Ventas y de dónde vienen</strong> — del mes con tendencia, y qué canal vende más (agente, web propia, redes, tienda física)</li>
+                  <li><strong>Qué reponer ya</strong> — lo más esperado en la lista de espera, ordenado por demanda real</li>
+                  <li><strong>Importaciones</strong> — seguimiento de cada lote (comprado → enviado → aduana → en tienda), costo por prenda y qué traer en el próximo viaje según la demanda; menos plata parada en stock que no rota</li>
+                  <li><strong>Clientes que vuelven</strong> — tus recurrentes y VIP, base para fidelizar</li>
+                  <li><strong>Clientes-marca (admin interno)</strong> — quién te contrató, qué entregaste, tarifas y cobros; ningún cobro se diluye</li>
+                </ul>
+                <p>La tienda, las compras y la administración dejan de vivir en cabezas y chats sueltos — pasan a un solo lugar que puedes leer.</p>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/crm-panel.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/crm-panel.html" loading="lazy" title="Demo centro de control DescoSale"></iframe></div>
+            <div class="demo-foot">Ejemplo de lo que construiríamos a medida para tu operación — ventas, importaciones y admin en uno.</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 3 — CÓMO TRABAJAMOS ========== -->
+      <section id="ruta" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">03</div>
+          <span class="section-num">03 — Cómo trabajamos</span>
+          <h1>Del estado actual a un negocio que corre solo</h1>
+          <p class="subtitle">Contigo no vendemos una auditoría aparte. Vamos directo a integrar lo que mueve la aguja — y el <strong style="color:var(--ink); font-style:normal;">mini-diagnóstico previo va incluido</strong> en el precio de lo que decidas hacer. Cuatro pasos simples.</p>
+
+          <div class="reveal roadmap">
+            <div class="roadmap-track">
+              <div class="roadmap-step current">
+                <div class="step-circle"><span class="step-ic">●</span></div>
+                <div class="step-label">Estás aquí</div>
+                <h4>Hoy</h4>
+                <p>Vendes bien y el producto rota — con piezas sueltas y la operación llevada de memoria.</p>
+                <span class="step-dur">Estado actual</span>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-circle">i</div>
+                <div class="step-label">Incluido en el precio</div>
+                <h4>Mini-diagnóstico exprés</h4>
+                <p>Miramos tu Shopify, tus ventas y tu flujo real. Definimos qué integración da más retorno y en qué orden. No se cobra aparte.</p>
+                <span class="step-dur">Incluido · pocos días</span>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-circle">ii</div>
+                <div class="step-label">Lo construimos</div>
+                <h4>Integración</h4>
+                <p>Montamos la(s) pieza(s) acordadas en tu marca y conectadas a tu WhatsApp y tu tienda. Empezamos por la de mayor impacto.</p>
+                <span class="step-dur">Por pieza</span>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-circle">iii</div>
+                <div class="step-label">Acompañamiento</div>
+                <h4>Operación + crecer</h4>
+                <p>Ajustes, soporte y la siguiente pieza cuando la primera ya esté dando fruto. Crecemos por capas.</p>
+                <span class="step-dur">Continuo</span>
+              </div>
+            </div>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Cómo es trabajar con nosotros</h2>
+          <p class="reveal hint">Cuatro reglas simples del modelo.</p>
+          <div class="reveal roadmap-options">
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 1 · MINI-DIAGNÓSTICO INCLUIDO</div>
+              <h5>No cobramos la auditoría aparte</h5>
+              <p>Antes de construir, miramos tu negocio para acertar. Ese paso va incluido en el precio de lo que contrates — no es un producto separado.</p>
+            </div>
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 2 · POR CAPAS</div>
+              <h5>Empezamos por lo que más mueve la aguja</h5>
+              <p>No te montamos las cuatro piezas de golpe. Arrancamos con una o dos de alto impacto, las dejamos funcionando, y seguimos.</p>
+            </div>
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 3 · NUNCA A CIEGAS</div>
+              <h5>Primero entender, después construir</h5>
+              <p>No integramos sobre un proceso que no entendimos. La tecnología amplifica lo que ya tienes — primero nos aseguramos de que amplifique lo bueno.</p>
+            </div>
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 4 · TRATO DIRECTO</div>
+              <h5>Trabajas con nosotros, no con terceros</h5>
+              <p>Dirigimos toda la ejecución. Tú tratas con una sola gente que conoce tu negocio, no con cuatro proveedores sueltos.</p>
+            </div>
+          </div>
+
+          <p class="footer-note">Los precios no aparecen en este documento. La inversión depende de qué integremos y en qué orden — se conversa directo, sin vueltas.</p>
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 4 — POR QUÉ WORKFLOW ========== -->
+      <section id="next" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">04</div>
+          <span class="section-num">04 — Por qué Workflow</span>
+          <h1>Cómo lo hacemos y por qué con nosotros</h1>
+          <p class="subtitle">El mini-diagnóstico exprés que va incluido no es papeleo: es el paso que hace que lo que construyamos de verdad funcione. Esto es lo que pasa antes de tocar una sola pieza.</p>
+
+          <div class="reveal fases-compact">
+            <div class="fase-mini"><span class="fase-n">01</span><div class="fase-c"><h4>Miramos tu negocio real</h4><p>Tu Shopify, tus ventas, tu WhatsApp, tus pedidos e importaciones. Cómo funciona de verdad, no en teoría.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">02</span><div class="fase-c"><h4>Encontramos la fuga</h4><p>Dónde se escapa demanda o tiempo: lo agotado sin captura, mensajes sin responder, cobros sueltos.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">03</span><div class="fase-c"><h4>Priorizamos por retorno</h4><p>Qué pieza da más fruto primero, según tu caso. No lo más vistoso — lo que más mueve la aguja.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">04</span><div class="fase-c"><h4>Construimos e integramos</h4><p>En tu marca, conectado a lo que ya usas (Shopify, WhatsApp). Lo dejamos funcionando y te lo explicamos.</p></div></div>
+          </div>
+
+          <div class="reveal recap-merged">
+            <div class="rm-left">
+              <div class="rm-kicker">Lo que recibes</div>
+              <h3>Integraciones que <em>trabajan para ti</em></h3>
+              <p>No un informe que se archiva. Piezas vivas — un agente que atiende, un sistema que captura demanda, un tablero que te da claridad — que quedan <strong>tuyas</strong> (apps propias, no software alquilado) y las opera tu equipo. Con el mini-diagnóstico incluido para acertar desde el primer día.</p>
+            </div>
+            <div class="rm-right">
+              <div class="rm-kicker">Por qué con Workflow</div>
+              <ul>
+                <li><strong>Lo barato dentro de tu Shopify.</strong> Lo que se puede resolver ahí mismo, sin pagar de más, lo dejamos ahí (los quick wins).</li>
+                <li><strong>Lo potente, como app propia tuya.</strong> Lo que Shopify no hace, en software que es tuyo — no un SaaS que te cobra cada mes.</li>
+                <li><strong>Todo bajo un techo.</strong> Tienda, WhatsApp, importaciones y tablero — una sola gente que lo conecta y lo deja andando.</li>
+                <li><strong>Tú implementas con nosotros, tu equipo opera.</strong> Te lo montamos y te lo explicamos; el día a día queda en tu cancha.</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="footer-note">Sin compromiso. Empezamos por una conversación de qué integrar primero — el resto se decide contigo, paso a paso.</p>
+        </div>
+      </section>
+
+      <!-- ========== CLOSING ========== -->
+      <section class="closing">
+        <div class="cl-inner">
+          <img class="wf-logo" src="assets/workflow-logo-stacked.png" alt="Workflow">
+          <div class="cl-tag">Evolución estructural</div>
+          <p style="color:#fff8e6; font-size:22px; font-family:var(--fh); font-style:italic; font-weight:400; margin-bottom:10px; max-width:60ch;">Tienes el producto y la demanda. Falta el motor interno que ordene lo que hoy se lleva de memoria.</p>
+          <div class="cl-pillars"><span>Estructura</span><span>Tecnología</span><span>Inteligencia</span><span>Crecimiento</span></div>
+
+          <div class="cta-card">
+            <div class="cta-text">
+              <div class="cta-kicker">SIGUIENTE PASO</div>
+              <h3>Conversemos qué integramos primero</h3>
+              <p>Escríbenos por WhatsApp. Vemos juntos cuál de las cuatro piezas te da más retorno desde el arranque — el mini-diagnóstico va incluido, sin costo aparte.</p>
+            </div>
+            <a class="cta-button" href="https://wa.me/51918983606?text=Hola%2C%20vi%20el%20documento%20de%20Workflow%20para%20DescoSale%20y%20quiero%20conversar%20qu%C3%A9%20integramos%20primero." target="_blank" rel="noopener">Escribir por WhatsApp  →</a>
+          </div>
+
+          <p>Documento de trabajo — una lectura desde fuera y cuatro integraciones pensadas para tu negocio. Sin compromiso y sin precios aquí: la inversión y el orden se conversan directo, y solo si tú quieres.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <button class="fs-btn" id="fsBtn" aria-label="Pantalla completa">
+    <span class="label">Pantalla completa</span>
+    <svg class="icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6"/><path d="M21 9V3h-6"/><path d="M3 15v6h6"/><path d="M21 15v6h-6"/></svg>
+    <svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3"/><path d="M15 3v6h6"/><path d="M9 21v-6H3"/><path d="M15 21v-6h6"/></svg>
+  </button>
+
+  <script>
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          if (e.target.id === 'scoreVisual') { const f=document.getElementById('scoreFill'); if(f) f.style.width=(f.dataset.width||'30')+'%'; }
+          if (e.target.id === 'stats') { document.querySelectorAll('#stats .num').forEach(animateCounter); }
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.18 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    function animateCounter(el) {
+      const target = parseFloat(el.dataset.target), decimals = parseInt(el.dataset.decimals||'0'), suffix = el.dataset.suffix||'', duration = 1300, start = performance.now();
+      function tick(now){ const t=Math.min((now-start)/duration,1), eased=1-Math.pow(1-t,3), v=target*eased; el.textContent=v.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g,',')+suffix; if(t<1) requestAnimationFrame(tick); }
+      requestAnimationFrame(tick);
+    }
+    document.querySelectorAll('.finding').forEach(f => f.querySelector('.finding-head').addEventListener('click', () => f.classList.toggle('open')));
+
+    const tocLinks = document.querySelectorAll('#toc a'), secs = document.querySelectorAll('section.slide');
+    const tocIO = new IntersectionObserver(entries => { entries.forEach(e => { if(e.isIntersecting) tocLinks.forEach(l => l.classList.toggle('active', l.dataset.section === e.target.id)); }); }, { rootMargin: '-30% 0px -55% 0px' });
+    secs.forEach(s => tocIO.observe(s));
+
+    const fsBtn = document.getElementById('fsBtn'), labelEl = fsBtn.querySelector('.label');
+    function isFs(){ return document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement; }
+    function enterFs(){ const el=document.documentElement; if(el.requestFullscreen)return el.requestFullscreen(); if(el.webkitRequestFullscreen)return el.webkitRequestFullscreen(); if(el.msRequestFullscreen)return el.msRequestFullscreen(); }
+    function exitFs(){ if(document.exitFullscreen)return document.exitFullscreen(); if(document.webkitExitFullscreen)return document.webkitExitFullscreen(); if(document.msExitFullscreen)return document.msExitFullscreen(); }
+    fsBtn.addEventListener('click', () => { isFs()?exitFs():enterFs(); });
+    function syncFsState(){ const on=!!isFs(); document.body.classList.toggle('is-fs',on); labelEl.textContent = on?'Salir de pantalla completa':'Pantalla completa'; }
+    document.addEventListener('fullscreenchange', syncFsState); document.addEventListener('webkitfullscreenchange', syncFsState); document.addEventListener('msfullscreenchange', syncFsState);
+    document.addEventListener('keydown', (e) => { if(e.key==='F11'){e.preventDefault();fsBtn.click();} if(e.key==='f' && !e.target.matches('input, textarea')){fsBtn.click();} });
+  </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DescoSale · Centro de control</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#0e1b2e;--navy2:#0a1422;--ink:#172033;--red:#d12b3a;--bg:#eef1f6;--card:#fff;--line:#e2e7f0;--muted:#7a8699;--ok:#1f9d6b;--amber:#e0922a;--blue:#2563eb}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  .app{display:flex;min-height:100vh}
+  .side{width:206px;background:var(--navy);color:#cdd8e6;padding:18px 0;flex-shrink:0}
+  .side .lg{font-weight:900;font-size:18px;color:#fff;padding:0 18px 16px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+  .side .lg b{background:var(--red);padding:1px 6px;border-radius:4px}
+  .side a{display:flex;gap:11px;padding:10px 18px;font-size:13.5px;color:#a9b7c9;text-decoration:none;border-left:3px solid transparent;cursor:pointer}
+  .side a.on{background:rgba(255,255,255,.06);color:#fff;border-left-color:var(--red)}
+  .main{flex:1;padding:20px 24px;overflow:auto}
+  .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+  .hd h1{font-size:20px;color:var(--navy)}.hd .sub{color:var(--muted);font-size:12.5px}
+  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:4px}
+  .tabs button{border:none;background:transparent;padding:7px 15px;border-radius:18px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--navy);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--red)}
+  .kpi.b::before{background:var(--blue)}
+  .kpi .k{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .kpi .v{font-size:22px;font-weight:800;color:var(--navy);margin-top:5px}
+  .kpi .d{font-size:11.5px;font-weight:600;margin-top:2px;color:var(--ok)}
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .panel h2{font-size:14px;color:var(--navy);margin-bottom:13px;display:flex;justify-content:space-between;align-items:center}
+  .panel h2 small{font-size:11px;color:var(--muted);font-weight:400}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:155px;padding-top:8px}
+  .bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+  .bars .bw{flex:1;width:100%;display:flex;align-items:flex-end}
+  .bars .bar{width:100%;background:linear-gradient(180deg,#d12b3a,#8e1f29);border-radius:6px 6px 0 0;height:0;transition:height 1s cubic-bezier(.2,.7,.3,1)}
+  .bars .bar.hl{background:linear-gradient(180deg,#15263d,#0e1b2e)}
+  .bars .lb{font-size:10.5px;color:var(--muted);font-weight:600}
+  .donut-wrap{display:flex;align-items:center;gap:14px}
+  .leg div{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:7px}
+  .leg .d{width:10px;height:10px;border-radius:3px;flex-shrink:0}.leg b{margin-left:auto}
+  .arow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6;font-size:13px}
+  .arow:last-child{border:none}
+  .arow .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .arow .tx{flex:1}.arow .tx small{display:block;color:var(--muted);font-size:11.5px}
+  .arow .vv{font-weight:800;font-size:13px}
+  .tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:10px}
+  .tag.red{background:#fdeaea;color:var(--red)}.tag.amb{background:#fff4e3;color:var(--amber)}.tag.ok{background:#e6f6ee;color:var(--ok)}.tag.bl{background:#e7eefe;color:var(--blue)}
+  /* pipeline mini */
+  .pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media(max-width:680px){.pipe{grid-template-columns:repeat(3,1fr)}}
+  .pcol{background:#eef1f7;border-radius:9px;padding:8px}
+  .pcol h4{font-size:9.5px;letter-spacing:.4px;text-transform:uppercase;color:#5c697d;font-weight:800;margin-bottom:7px;display:flex;justify-content:space-between}
+  .pcol h4 span{background:#fff;border-radius:9px;padding:0 6px}
+  .deal{background:#fff;border-radius:7px;padding:7px 9px;margin-bottom:6px;font-size:11.5px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.05);border-left:3px solid var(--blue)}
+  .deal.g{border-left-color:var(--ok)}.deal.a{border-left-color:var(--amber)}
+  .deal small{display:block;font-weight:400;color:var(--muted);font-size:10.5px}
+  .ev{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid #f0f2f6}
+  .ev:last-child{border:none}
+  .ev .dt{font-size:9.5px;font-weight:800;color:#fff;background:var(--navy);border-radius:7px;width:38px;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;line-height:1.1}
+  .ev .dt small{font-size:7.5px;color:#9fb0c6}
+  .ev .x{flex:1}.ev .x b{display:block}.ev .x small{color:var(--muted)}
+  .lote{border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:11px;background:#fafbfd}
+  .lote .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .lote .lh b{font-size:14px;color:var(--navy)}.lote .lh small{color:var(--muted);font-size:11.5px;display:block}
+  .track{display:flex;align-items:center;margin:6px 0 4px}
+  .track .pt{width:14px;height:14px;border-radius:50%;background:#dfe5ee;border:2px solid #cdd5e2;z-index:2;flex-shrink:0}
+  .track .pt.done{background:var(--ok);border-color:var(--ok)}
+  .track .pt.now{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 4px rgba(224,146,42,.2)}
+  .track .ln{flex:1;height:3px;background:#dfe5ee}.track .ln.done{background:var(--ok)}
+  .tlabels{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);font-weight:600;text-transform:uppercase}
+  .trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6;font-size:13px}
+  .trow:last-child{border:none}
+  .trow .rk{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .trow .nm{flex:1}.trow .nm small{display:block;color:var(--muted);font-size:11.5px}
+  .trow .dem{font-weight:800;color:var(--red);font-size:13px}
+  .mrow{display:flex;align-items:center;gap:11px;padding:7px 0;font-size:13px}
+  .mrow .nm{width:110px}
+  .mbar{flex:1;height:9px;background:#eef2f6;border-radius:5px;overflow:hidden}
+  .mbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--ok),#3fc98a);transition:width 1.1s ease}
+  .mrow .pc{width:42px;text-align:right;font-weight:800;color:var(--ok)}
+  .hide{display:none}
+  .foot{padding:14px 24px;color:var(--muted);font-size:11.5px;text-align:center}
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="side">
+      <div class="lg">Desco<b>Sale</b></div>
+      <a class="on" data-t="all">🎛️ Centro de control</a>
+      <a data-t="ventas">🛍️ Ventas y tienda</a>
+      <a data-t="importa">📦 Importaciones</a>
+      <a data-t="marcas">🏷️ Clientes-marca</a>
+      <a data-t="all">🔔 Lista de espera</a>
+      <a data-t="all">👥 Clientes</a>
+    </div>
+    <div class="main">
+      <div class="hd">
+        <div><h1>Centro de control</h1><div class="sub">Tu tienda y tu negocio publicitario, en una sola vista.</div></div>
+        <div class="tabs" id="tabs">
+          <button class="on" data-t="all">Resumen</button>
+          <button data-t="ventas">Ventas</button>
+          <button data-t="importa">Importaciones</button>
+          <button data-t="marcas">Clientes-marca</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi g-ventas"><div class="k">Ventas del mes</div><div class="v">↗ buen mes</div><div class="d">▲ 18% vs mayo</div></div>
+        <div class="kpi g-ventas"><div class="k">Pedidos</div><div class="v" data-c="312">0</div><div class="d">▲ 22%</div></div>
+        <div class="kpi b g-marcas"><div class="k">Deals de marca activos</div><div class="v" data-c="11">0</div><div class="d">▲ 3 vs mayo</div></div>
+        <div class="kpi b g-marcas"><div class="k">Por cobrar (marcas)</div><div class="v">2 abiertos</div><div class="d" style="color:var(--amber)">vencen esta semana</div></div>
+      </div>
+
+      <!-- VENTAS -->
+      <div class="grid g-ventas">
+        <div class="panel">
+          <h2>Ventas por mes <small>los drops marcan los picos</small></h2>
+          <div class="bars" id="bars">
+            <div class="col"><div class="bw"><div class="bar" data-h="46"></div></div><div class="lb">Ene</div></div>
+            <div class="col"><div class="bw"><div class="bar" data-h="52"></div></div><div class="lb">Feb</div></div>
+            <div class="col"><div class="bw"><div class="bar" data-h="61"></div></div><div class="lb">Mar</div></div>
+            <div class="col"><div class="bw"><div class="bar" data-h="58"></div></div><div class="lb">Abr</div></div>
+            <div class="col"><div class="bw"><div class="bar" data-h="80"></div></div><div class="lb">May</div></div>
+            <div class="col"><div class="bw"><div class="bar hl" data-h="97"></div></div><div class="lb">Jun</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>De dónde vino la venta</h2>
+          <div class="donut-wrap">
+            <svg width="116" height="116" viewBox="0 0 42 42">
+              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#eef1f6" stroke-width="6"/>
+              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#d12b3a" stroke-width="6" stroke-dasharray="44 56" stroke-dashoffset="25" transform="rotate(-90 21 21)"/>
+              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f0683f" stroke-width="6" stroke-dasharray="28 72" stroke-dashoffset="-19" transform="rotate(-90 21 21)"/>
+              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#2563eb" stroke-width="6" stroke-dasharray="18 82" stroke-dashoffset="-47" transform="rotate(-90 21 21)"/>
+              <text x="21" y="20" text-anchor="middle" font-size="6" font-weight="800" fill="#0e1b2e">100%</text>
+              <text x="21" y="26" text-anchor="middle" font-size="2.6" fill="#7a8699">ventas</text>
+            </svg>
+            <div class="leg">
+              <div><span class="d" style="background:#d12b3a"></span>WhatsApp (agente)<b>44%</b></div>
+              <div><span class="d" style="background:#f0683f"></span>Web propia<b>28%</b></div>
+              <div><span class="d" style="background:#2563eb"></span>Redes sociales<b>18%</b></div>
+              <div><span class="d" style="background:#94a3b8"></span>Tienda física<b>10%</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g-ventas" style="grid-template-columns:1fr 1fr">
+        <div class="panel">
+          <h2>🔔 Qué reponer ya</h2>
+          <div class="arow"><div class="ic" style="background:#fdeaea">🧥</div><div class="tx">Casaca Columbia negra<small>47 esperando en lista</small></div><span class="tag red">urgente</span></div>
+          <div class="arow"><div class="ic" style="background:#fff4e3">👟</div><div class="tx">New Balance 550 · 42<small>35 esperando</small></div><span class="tag amb">pronto</span></div>
+          <div class="arow"><div class="ic" style="background:#fff4e3">👕</div><div class="tx">Polo Tommy azul · L<small>26 esperando</small></div><span class="tag amb">pronto</span></div>
+        </div>
+        <div class="panel">
+          <h2>👥 Clientes que más vuelven</h2>
+          <div class="arow"><div class="ic" style="background:#15263d;color:#fff">MR</div><div class="tx">Marco R.<small>Castilla · 7 compras</small></div><span class="vv">VIP</span></div>
+          <div class="arow"><div class="ic" style="background:#15263d;color:#fff">LP</div><div class="tx">Lucía P.<small>Piura · 5 compras</small></div><span class="vv">VIP</span></div>
+          <div class="arow"><div class="ic" style="background:#15263d;color:#fff">JC</div><div class="tx">José C.<small>Sullana · 4 compras</small></div><span class="vv">frec.</span></div>
+        </div>
+      </div>
+
+      <!-- MARCAS -->
+      <div class="panel g-marcas" style="margin-bottom:16px">
+        <h2>🏷️ Clientes-marca <small>administración interna: clientes, entregables y cobros</small></h2>
+        <div class="pipe">
+          <div class="pcol"><h4>Contacto <span>3</span></h4><div class="deal">Pilsen<small>activación</small></div><div class="deal">Real Plaza<small>escolar</small></div></div>
+          <div class="pcol"><h4>Propuesta <span>2</span></h4><div class="deal a">Yamaha<small>embajadoría</small></div><div class="deal a">Cassinelli<small>2 reels</small></div></div>
+          <div class="pcol"><h4>Producción <span>3</span></h4><div class="deal">DFSK<small>graba 22</small></div><div class="deal">Inca Kola<small>edición</small></div></div>
+          <div class="pcol"><h4>Entregado <span>2</span></h4><div class="deal g">Claro<small>publicado</small></div><div class="deal g">KFC<small>publicado</small></div></div>
+          <div class="pcol"><h4>Cobrado <span>1</span></h4><div class="deal g">Plaza Vea<small>pagado ✓</small></div></div>
+        </div>
+      </div>
+
+      <div class="grid g-marcas" style="grid-template-columns:1fr 1fr">
+        <div class="panel">
+          <h2>🗓️ Contenido comprometido</h2>
+          <div class="ev"><div class="dt"><small>JUN</small>22</div><div class="x"><b>DFSK · test drive</b><small>reel + 3 historias</small></div><span class="tag amb">producción</span></div>
+          <div class="ev"><div class="dt"><small>JUN</small>25</div><div class="x"><b>Inca Kola · trend</b><small>tiktok + reel</small></div><span class="tag amb">edición</span></div>
+          <div class="ev"><div class="dt"><small>JUN</small>28</div><div class="x"><b>BBVA · finanzas</b><small>reel educativo</small></div><span class="tag red">graba pronto</span></div>
+        </div>
+        <div class="panel">
+          <h2>💸 Cobros + tarifas</h2>
+          <div class="ev"><div class="dt" style="background:var(--red)"><small>VENCE</small>20</div><div class="x"><b>Claro · reel 5G</b><small>entregado, falta pago</small></div><span class="tag red">por cobrar</span></div>
+          <div class="ev"><div class="dt" style="background:var(--amber)"><small>VENCE</small>24</div><div class="x"><b>KFC Piura</b><small>entregado</small></div><span class="tag amb">por cobrar</span></div>
+          <div class="arow" style="margin-top:6px"><div class="ic" style="background:#e7eefe">🏷️</div><div class="tx">Tarifas guardadas<small>para cotizar y facturar parejo cada cliente</small></div><span class="tag bl">activa</span></div>
+        </div>
+      </div>
+
+      <!-- IMPORTACIONES -->
+      <div class="grid g-importa" style="grid-template-columns:1.25fr 1fr">
+        <div class="panel">
+          <h2>📦 Lotes de importación <small>de la compra a la tienda</small></h2>
+          <div class="lote">
+            <div class="lh"><div><b>Lote #L-12 · Miami</b><small>Casacas, polos, zapatillas · 120 prendas</small></div><span class="tag bl">en tránsito</span></div>
+            <div class="track"><div class="pt done"></div><div class="ln done"></div><div class="pt done"></div><div class="ln done"></div><div class="pt now"></div><div class="ln"></div><div class="pt"></div></div>
+            <div class="tlabels"><span>Comprado</span><span>Enviado</span><span>Aduana</span><span>En tienda</span></div>
+          </div>
+          <div class="lote">
+            <div class="lh"><div><b>Lote #L-11 · Orlando</b><small>Jeans, gorras, accesorios · 85 prendas</small></div><span class="tag amb">en aduana</span></div>
+            <div class="track"><div class="pt done"></div><div class="ln done"></div><div class="pt done"></div><div class="ln done"></div><div class="pt now"></div><div class="ln"></div><div class="pt"></div></div>
+            <div class="tlabels"><span>Comprado</span><span>Enviado</span><span>Aduana</span><span>En tienda</span></div>
+          </div>
+          <div class="lote" style="opacity:.85">
+            <div class="lh"><div><b>Lote #L-10 · Miami</b><small>North Face, Columbia · 60 prendas</small></div><span class="tag ok">en tienda</span></div>
+            <div class="track"><div class="pt done"></div><div class="ln done"></div><div class="pt done"></div><div class="ln done"></div><div class="pt done"></div><div class="ln done"></div><div class="pt done"></div></div>
+            <div class="tlabels"><span>Comprado</span><span>Enviado</span><span>Aduana</span><span>En tienda</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:16px">
+            <h2>🛫 Qué traer en el próximo viaje</h2>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Sale de la demanda registrada (lo agotado con lista), no de la corazonada.</div>
+            <div class="trow"><div class="rk">1</div><div class="nm">Casaca Columbia negra<small>M y L</small></div><span class="dem">47</span></div>
+            <div class="trow"><div class="rk">2</div><div class="nm">New Balance 550<small>talla 42</small></div><span class="dem">35</span></div>
+            <div class="trow"><div class="rk">3</div><div class="nm">Polo Tommy azul<small>talla L</small></div><span class="dem">26</span></div>
+          </div>
+          <div class="panel">
+            <h2>📊 Margen por línea</h2>
+            <div class="mrow"><div class="nm">Zapatillas</div><div class="mbar"><i data-w="100"></i></div><div class="pc">alto</div></div>
+            <div class="mrow"><div class="nm">Casacas</div><div class="mbar"><i data-w="82"></i></div><div class="pc">bueno</div></div>
+            <div class="mrow"><div class="nm">Polos</div><div class="mbar"><i data-w="60"></i></div><div class="pc">medio</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="foot">Maqueta ilustrativa · DescoSale. App propia tuya (no SaaS mensual), corre por fuera de Shopify y lee sus datos; la opera tu equipo. Lee y organiza; las decisiones y tarifas las confirma una persona.</div>
+  <script>
+    function show(t){
+      document.querySelectorAll('.g-ventas').forEach(e=>e.classList.toggle('hide',!(t==='all'||t==='ventas')));
+      document.querySelectorAll('.g-marcas').forEach(e=>e.classList.toggle('hide',!(t==='all'||t==='marcas')));
+      document.querySelectorAll('.g-importa').forEach(e=>e.classList.toggle('hide',!(t==='all'||t==='importa')));
+      document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    }
+    document.querySelectorAll('#tabs button,.side a').forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+      document.querySelectorAll('#bars .bar').forEach(b=>b.style.height=b.dataset.h+'%');
+      document.querySelectorAll('.mbar i').forEach(b=>b.style.width=b.dataset.w+'%');
+      document.querySelectorAll('[data-c]').forEach(el=>{const t=+el.dataset.c;let n=0;const st=Math.max(1,Math.round(t/40));const i=setInterval(()=>{n+=st;if(n>=t){n=t;clearInterval(i)}el.textContent=n},40)});
+      io.disconnect()}}));
+    io.observe(document.querySelector('.kpis'));
+  </script>
+</body>
+</html>
